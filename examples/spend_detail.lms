@@ -43,7 +43,7 @@ end _lmcode_
 r = host_run(plot, [], 120000);
 if (r.code != 0) { println(r.stdout); println(r.stderr); }
 assert(r.code == 0);
-fn xml_text(value) {
+fn svg_text(value) {
   let out = "";
   for (ch in split(str(value), "")) {
     if (ch == "&") { out = out + "&amp;"; }
@@ -61,7 +61,7 @@ for (i in range(1, len(idle_rows))) {
   let row = idle_rows[i];
   if (len(row) >= 3) {
     let y = 150 + (i - 1) * 35;
-    idle_svg = idle_svg + '<rect x="45" y="' + str(y) + '" width="810" height="35" fill="#172637"/><g font-size="13" fill="#dbeafe"><text x="60" y="' + str(y + 24) + '">' + xml_text(row[0]) + '</text><text x="410" y="' + str(y + 24) + '">' + xml_text(row[1]) + '</text><text x="650" y="' + str(y + 24) + '" fill="#fbbf24">' + xml_text(row[2]) + '</text></g>';
+    idle_svg = idle_svg + '<rect x="45" y="' + str(y) + '" width="810" height="35" fill="#172637"/><g font-size="13" fill="#dbeafe"><text x="60" y="' + str(y + 24) + '">' + svg_text(row[0]) + '</text><text x="410" y="' + str(y + 24) + '">' + svg_text(row[1]) + '</text><text x="650" y="' + str(y + 24) + '" fill="#fbbf24">' + svg_text(row[2]) + '</text></g>';
   }
 }
 idle_svg = idle_svg + '<text x="50" y="530" font-size="12" fill="#94a3b8">Inventory scope and reference price assumptions are recorded in report.json</text></g></svg>';

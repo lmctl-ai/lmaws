@@ -71,6 +71,11 @@ def run_examples():
     outputs = {}
     for name in examples:
         with tempfile.TemporaryDirectory(prefix=f"lmaws-gallery-{name}-") as work:
+            if name == "recipe_fargate_stack":
+                # The example reads these two inputs by repo-relative path; the run's cwd is a scratch dir.
+                (Path(work) / "recipes").mkdir()
+                for f in ("fargate_apps.example.json", "fargate_stack.config.json"):
+                    shutil.copy(root / "recipes" / f, Path(work) / "recipes" / f)
             result = subprocess.run(
                 [runner, str(root / "examples" / f"{name}.lms")],
                 cwd=work, env=offline_env, text=True, encoding="utf-8", capture_output=True, timeout=120,
