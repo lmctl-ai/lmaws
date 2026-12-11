@@ -314,7 +314,9 @@ public final class SdkCall {
                 Files.createDirectories(path.getParent());
                 Path tmp = path.resolveSibling(path.getFileName() + ".tmp");
                 Files.deleteIfExists(tmp);
-                Files.createFile(tmp, java.nio.file.attribute.PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString("rw-------")));
+                if (java.nio.file.FileSystems.getDefault().supportedFileAttributeViews().contains("posix"))
+                    Files.createFile(tmp, java.nio.file.attribute.PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString("rw-------")));
+                else Files.createFile(tmp); // Windows: no POSIX modes; the per-user profile ACL applies
                 Files.writeString(tmp, Jsons.encodeRaw(m) + "\n", StandardCharsets.UTF_8);
                 Files.move(tmp, path, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
             } catch (java.io.IOException | UnsupportedOperationException e) { throw new IllegalStateException("cannot write state file", e); }
