@@ -294,7 +294,7 @@ def main(host):
         wire = [c for c in muts if c[1] == "CreateRepository"][0][2]
         assert wire["imageScanningConfiguration"]["scanOnPush"] is True and wire["tags"] == [{"key": "poc", "value": POC}] or wire["tags"] == tags_list, wire
         st = json.loads(state.read_text())
-        assert st["poc"] == POC and st["tag"] == "poc=t1" and st["resources"][0]["service"] == "ecr" and oct(state.stat().st_mode & 0o777) == "0o600", st
+        assert st["poc"] == POC and st["tag"] == "poc=t1" and st["resources"][0]["service"] == "ecr" and (os.name == "nt" or oct(state.stat().st_mode & 0o777) == "0o600"), st
         T.ok("ECR create: scanOnPush and poc tag on the wire, resource recorded in a 0600 state file")
 
         call("logs", "CreateLogGroup", {"logGroupName": "/poc/t1", "tags": {"poc": POC}})

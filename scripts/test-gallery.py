@@ -76,6 +76,8 @@ def run_examples():
                 (Path(work) / "recipes").mkdir()
                 for f in ("fargate_apps.example.json", "fargate_stack.config.json"):
                     shutil.copy(root / "recipes" / f, Path(work) / "recipes" / f)
+                # The recipe resolves its default distribution template against the cwd.
+                shutil.copy(root / "recipes" / "fargate_distribution.template.json", Path(work) / "fargate_distribution.template.json")
             result = subprocess.run(
                 [runner, str(root / "examples" / f"{name}.lms")],
                 cwd=work, env=offline_env, text=True, encoding="utf-8", capture_output=True, timeout=120,
