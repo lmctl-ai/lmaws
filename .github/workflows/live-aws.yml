@@ -58,7 +58,6 @@ jobs:
       LMAWS_LIVE_COST_CAP_USD: ${{ inputs.cost_cap_usd || '0.05' }}
       LMAWS_LIVE_MAX_BUCKETS: "4"
       LMAWS_LIVE_MAX_QUEUES: "4"
-      LMAWS_LIVE_JOURNAL_DIR: ${{ runner.temp }}/lmaws-live-journal
     steps:
       - name: Checkout lmaws
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
@@ -107,6 +106,9 @@ jobs:
 
       - name: Prepare journal directory
         run: |
+          # The runner context is not available in job-level env, so the journal dir is exported here.
+          echo "LMAWS_LIVE_JOURNAL_DIR=$RUNNER_TEMP/lmaws-live-journal" >> "$GITHUB_ENV"
+          LMAWS_LIVE_JOURNAL_DIR="$RUNNER_TEMP/lmaws-live-journal"
           mkdir -p "$LMAWS_LIVE_JOURNAL_DIR"
           chmod 0700 "$LMAWS_LIVE_JOURNAL_DIR"
 
