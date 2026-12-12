@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """recipes/fargate_stack.lms: synthetic plan of the whole registry-driven stack, refusals and teardown guard. No AWS."""
-import copy, json, os, pathlib, re, subprocess, sys, tempfile
+import copy, json, os, pathlib, re, shutil, subprocess, sys, tempfile
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 host = pathlib.Path(sys.argv[1]).resolve()
@@ -22,7 +22,7 @@ stack = ROOT / "recipes/fargate_stack.config.json"
 
 
 def run(*args, extra=None, ok=True):
-    r = subprocess.run(["lmscript", str(recipe), *args], cwd=work, env=dict(env, **(extra or {})), capture_output=True, text=True, timeout=900)
+    r = subprocess.run([shutil.which("lmscript") or "lmscript", str(recipe), *args], cwd=work, env=dict(env, **(extra or {})), capture_output=True, text=True, timeout=900)
     assert (r.returncode == 0) == ok, (args, r.returncode, r.stdout[-1500:], r.stderr[-800:])
     return r
 

@@ -46,7 +46,13 @@ timeout 600 python3 scripts/test-sdk-call.py "$jvm"
 timeout 900 python3 scripts/test-egtry-prerequisites.py "$jvm"
 timeout 900 python3 scripts/test-egtry-secret.py "$jvm"
 timeout 30 java -cp target/lmaws-0.1.27.jar ai.lmctl.lmaws.SdkCallRedactionChecks
-timeout 900 python3 scripts/test-fargate-recipe.py "$jvm"
+if [[ ( "$(uname -s)" == MINGW* || "$(uname -s)" == MSYS* ) && "${LMAWS_NATIVE:-0}" != 1 ]]; then
+  echo "DEFER fargate recipe execution to the mandatory native Windows stage: Node cannot schema-probe a JVM .cmd host"
+else
+  fargate_host="$jvm"
+  if [[ "${LMAWS_NATIVE:-0}" == 1 ]]; then fargate_host=target/lmaws; [[ "$(uname -s)" == MINGW* || "$(uname -s)" == MSYS* ]] && fargate_host=target/lmaws.exe; fi
+  timeout 900 python3 scripts/test-fargate-recipe.py "$fargate_host"
+fi
 timeout 180 python3 scripts/test-ebs-root-resize.py
 AWS_PROFILE=default LMAWS_ENDPOINT=http://127.0.0.1:9 timeout 30 java -cp target/lmaws-0.1.27.jar ai.lmctl.lmaws.CloudFrontTrafficChecks
 AWS_PROFILE=default LMAWS_ENDPOINT=http://127.0.0.1:9 timeout 30 java -cp target/lmaws-0.1.27.jar ai.lmctl.lmaws.CloudFrontLogsChecks
