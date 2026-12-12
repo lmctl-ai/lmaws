@@ -50,7 +50,7 @@ if [[ ( "$(uname -s)" == MINGW* || "$(uname -s)" == MSYS* ) && "${LMAWS_NATIVE:-
   echo "DEFER fargate recipe execution to the mandatory native Windows stage: Node cannot schema-probe a JVM .cmd host"
 else
   fargate_host="$jvm"
-  if [[ "${LMAWS_NATIVE:-0}" == 1 ]]; then fargate_host=target/lmaws; [[ "$(uname -s)" == MINGW* || "$(uname -s)" == MSYS* ]] && fargate_host=target/lmaws.exe; fi
+  if [[ ( "$(uname -s)" == MINGW* || "$(uname -s)" == MSYS* ) ]]; then fargate_host=target/lmaws.exe; fi
   timeout 900 python3 scripts/test-fargate-recipe.py "$fargate_host"
 fi
 timeout 180 python3 scripts/test-ebs-root-resize.py

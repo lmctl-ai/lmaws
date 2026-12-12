@@ -5,8 +5,8 @@ import copy, json, os, pathlib, re, shutil, subprocess, sys, tempfile
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 host = pathlib.Path(sys.argv[1]).resolve()
 work = pathlib.Path(tempfile.mkdtemp(prefix="lmaws-fargate-recipe-"))
-jar = next(host.parent.parent.glob("lmaws-*.jar"))
-env = dict(os.environ, CLASSPATH=str(jar), PATH=str(host.parent) + os.pathsep + os.environ["PATH"], POC_ORIGIN_SECRET="")
+jar = next(host.parent.parent.glob("lmaws-*.jar"), None)  # JVM wrapper only; a native host needs none
+env = dict(os.environ, **({"CLASSPATH": str(jar)} if jar else {}), PATH=str(host.parent) + os.pathsep + os.environ["PATH"], POC_ORIGIN_SECRET="")
 env.pop("POC_ORIGIN_SECRET")
 for k in ("LMAWS_LIVE", "LMAWS_APPLY", "LMAWS_ADMIN_GRANT", "LMAWS_ENDPOINT", "AWS_PROFILE"):
     env.pop(k, None)
